@@ -137,6 +137,30 @@ public class MeterElementTogglesTests
         Assert.True(MeterElementToggles.Load(cfg, "party20", MeterElementToggles.Raid20Defaults()).BarShine);
     }
 
+    // ----- Teammate marks on rows (Look › Row, fw 2.39.0 name-side badge): on by default, per layout -----
+
+    [Fact]
+    public void TeammateMark_defaults_on_in_every_layout()
+    {
+        Assert.True(MeterElementToggles.Defaults().TeammateMark);
+        Assert.True(MeterElementToggles.ListDefaults().TeammateMark);
+        Assert.True(MeterElementToggles.Raid20Defaults().TeammateMark);
+        // A config written before the setting existed has no "show.teammateMark" key → still on.
+        Assert.True(MeterElementToggles.Load(new FakeConfigSection(), "list", MeterElementToggles.ListDefaults()).TeammateMark);
+    }
+
+    [Fact]
+    public void TeammateMark_round_trips_through_the_config_prefix()
+    {
+        var cfg = new FakeConfigSection();
+        var t = MeterElementToggles.Defaults();
+        t.TeammateMark = false;
+        t.Save(cfg, "party5");
+
+        Assert.False(MeterElementToggles.Load(cfg, "party5", MeterElementToggles.Defaults()).TeammateMark);
+        Assert.True(MeterElementToggles.Load(cfg, "list", MeterElementToggles.ListDefaults()).TeammateMark);
+    }
+
     // ----- Value text: Plain | Outline | Shadow (Appearance → Bars, 2.10.0, framework 2.8.0's
     // MeterRowData.LabelStyle) -----
 

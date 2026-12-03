@@ -68,6 +68,7 @@ public sealed partial class Plugin
                 // the LEADER line's slot is always reserved (Plugin.LeaderLine.cs).
                 if (_viewMode == ViewMode.PartyFocus) SyncPartyFocusHeight();
             }
+            TickRowMarks();   // ~5 Hz teammate head marks for the rows below (Plugin.TeammateMark.Rows.cs)
             if (_viewMode == ViewMode.PartyFocus)
             {
                 SyncLeaderLine();   // LEADER line on top vs blank at the bottom, no window geometry → no settle gate needed

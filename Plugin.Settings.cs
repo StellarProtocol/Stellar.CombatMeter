@@ -94,6 +94,8 @@ public sealed partial class Plugin
             LookHelp("illusionBreak", "cfg.look.illusionBreak")),
         LookToggleRow("leaderFlag", "settings.toggle.leaderFlag", () => LookT.LeaderFlag, v => LookT.LeaderFlag = v, DrawnNotMini),
         LookToggleRow("voiceIcon", "settings.toggle.voiceIcon", () => LookT.VoiceIcon, v => LookT.VoiceIcon = v, DrawnNormalOnly),
+        // Season-4 teammate head mark in a fixed slot after the name (Plugin.TeammateMark.Rows.cs). Drawn at every Row size.
+        LookToggleRow("teammateMark", "settings.toggle.teammateMark", () => LookT.TeammateMark, v => LookT.TeammateMark = v),
         // Party grids only (List rows are single-height): shown on the List view too, RECESSED, so switching the
         // EDITING view never changes the panel's height (rule 14). Normal only: it sizes the 2-row effect block and with it
         // the row height; Compact / Mini rows have a fixed height and Compact's effect tiles are a fixed 16 px.
