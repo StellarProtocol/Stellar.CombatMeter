@@ -9,7 +9,8 @@ namespace Stellar.CombatMeter;
 // Hide the main meter while a game marker panel is open AND overlaps it (S4). The game opens its marker panels at the right
 // screen edge, where players keep the meter, and mod windows draw ABOVE game UI — so the panel ended up under the meter and
 // was hard to use. Watched views (Z.UIMgr keys): 'main_place_window' (ground/scene markers — the Leader "Mark" pill and the
-// game's team panel open it, Plugin.Lua.cs TogglePunctuate) and 'main_copy_punctuate_teammate' (teammate head markers).
+// game's team panel open it, Plugin.Lua.cs TogglePunctuate). The game's teammate-marker panel is NOT watched: teammate
+// marks are set from the meter's own right-click MARK strip (Plugin.TeammateMark*.cs), so that panel isn't needed (user 12-03).
 //
 // Mechanism: a TRANSIENT flag (_markPanelCovers) AND-ed into the main window's ShouldRender (Plugin.cs). It never touches
 // SetVisible/SetVisiblePersist, SetRect or any pref, so the user's saved visibility, position, size and settings are exactly
@@ -52,9 +53,7 @@ public sealed partial class Plugin
     // measured under its own pcall so one unknown/odd node is skipped instead of failing the whole read.
     private const string MarkPanelDefineChunk =
         "pcall(function()" +
-        " local L={main_place_window={'btn_close','group_num','group_list'}," +
-        "  main_copy_punctuate_teammate={'btn_close','btn_del','btn_punctuate1','btn_punctuate2','btn_punctuate3'," +
-        "   'btn_punctuate4','btn_punctuate5','btn_punctuate6'}}" +
+        " local L={main_place_window={'btn_close','group_num','group_list'}}" +
         " local cur={-1,-1,-1,-1} local prev={-2,-2,-2,-2} local ver=0" +
         " local cam,x0,y0,x1,y1,p" +
         " local function q(v) v=math.floor(v+0.5) if v<0 then v=0 elseif v>65535 then v=65535 end return v end" +
@@ -82,8 +81,7 @@ public sealed partial class Plugin
         " rawset(_G,'__stellar_cm_mp',0)" +
         " rawset(_G,'__stellar_cm_mppoll',function()" +
         "  local m=Z.UIMgr local k='main_place_window'" +
-        "  if not m:IsActive(k) then k='main_copy_punctuate_teammate'" +
-        "   if not m:IsActive(k) then rawset(_G,'__stellar_cm_mp',0) return end end" +
+        "  if not m:IsActive(k) then rawset(_G,'__stellar_cm_mp',0) return end" +
         "  local v=m:GetView(k)" +
         "  local ok,good=false,false if v then ok,good=pcall(scan,k,v) end" +
         "  if not ok or not good then rawset(_G,'__stellar_cm_mp',-1) return end" +
