@@ -62,7 +62,7 @@ public sealed partial class Plugin
             slots[i] = new MeterRowElement(
                 () => idx < _listRows.Count ? _listRows[idx] : default,
                 OnRightClick: () => OpenRowMenu(idx < _listRows.Count ? _listRows[idx].Id : default))
-                { Style = MeterRowStyle.Rounded, BackingOpacity = MeterRowBackingFn, Density = density };
+                { Style = MeterRowStyle.Rounded, BackingOpacity = MeterRowBackingFn, Density = density, ReserveNameBadge = ListMarkSlot };
         }
         return new ListElement(() => _listRows.Count, slots) { Gap = RowGapFor(density) };
     }
@@ -151,6 +151,7 @@ public sealed partial class Plugin
         rowData.DebuffCellSize = compact ? CompactEffectPx : MeterElementToggles.TileSizePx(toggles.TileSize);
         ResolveDebuffs(id, vis.Debuffs && toggles.RowSize != MeterRowDensity.Mini,
             compact ? CompactEffectCells : MeterElementToggles.DebuffMaxCells(toggles.DebuffMax), ref rowData);
+        ApplyRowMark(id, toggles, ref rowData);   // teammate head mark after the name (Plugin.TeammateMark.Rows.cs)
         return rowData;
     }
 

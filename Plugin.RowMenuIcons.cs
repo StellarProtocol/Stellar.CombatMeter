@@ -71,6 +71,7 @@ public sealed partial class Plugin
         if (label == _loc.T("menu.leaveParty"))     { danger = true; return "leave-red"; }
         if (label == _loc.T("menu.sendMessage"))    return "message";
         if (label == _loc.T("menu.transferLeader")) return "leader";
+        if (label == _loc.T("menu.requestLeader"))  return "request-leader";
         if (label == _loc.T("menu.inviteToParty"))  return "invite";
         if (label == _loc.T("menu.createParty"))    return "create-party";
         if (label == _loc.T("menu.muteVoice"))      return "mute";

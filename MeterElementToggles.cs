@@ -42,6 +42,7 @@ public sealed class MeterElementToggles
 {
     public bool Rank, Crest, Spec, Primary, Total, Share, Imagine, ImagineCooldown, LeaderFlag;
     public bool ClassName, AbilityScore, IllusionBreak, VoiceIcon, Debuffs;
+    public bool TeammateMark;   // Look › Row › Season-4 teammate head mark after the name (fw MeterRowElement.ReserveNameBadge); default on
     public VerticalBarMode VerticalBar;
     public BarColorMode BarColor;
     public MeterLabelStyle BarLabelStyle;
@@ -62,7 +63,7 @@ public sealed class MeterElementToggles
         Rank = true, Crest = true, Spec = true, VerticalBar = VerticalBarMode.Hp, MainBarIsHp = false, SpineWidth = 3f,
         BarColor = BarColorMode.Role, BarLabelStyle = MeterLabelStyle.Plain, BarShine = true,
         Primary = true, Total = true, Share = true, Imagine = true, ImagineCooldown = true, LeaderFlag = true,
-        ClassName = false, AbilityScore = false, IllusionBreak = false, VoiceIcon = true, Debuffs = true,
+        ClassName = false, AbilityScore = false, IllusionBreak = false, VoiceIcon = true, Debuffs = true, TeammateMark = true,
         ImagineSize = ImagineSize.Small, ImaginePosition = ImaginePosition.TopRight, TileSize = TileSize.Small,
         DebuffMax = 4,
     };
@@ -148,6 +149,8 @@ public sealed class MeterElementToggles
         d.IllusionBreak   = cfg.Get($"{prefix}.show.illusionBreak",   defaults.IllusionBreak);
         d.VoiceIcon       = cfg.Get($"{prefix}.show.voiceIcon",       defaults.VoiceIcon);
         d.Debuffs         = cfg.Get($"{prefix}.show.debuffs",         defaults.Debuffs);
+        // Absent key → on (the approved default); older builds never read "show.teammateMark" (rollback-safe).
+        d.TeammateMark    = cfg.Get($"{prefix}.show.teammateMark",    defaults.TeammateMark);
         d.ImagineSize     = (ImagineSize)cfg.Get($"{prefix}.imagine.size",     (int)defaults.ImagineSize);
         // Config key stays "debuff.size" (was the debuff-icon-size control before the 2026-09-24 rename to
         // "Player tile size") so an install keeps whatever size it had picked across this build.
@@ -190,6 +193,7 @@ public sealed class MeterElementToggles
         cfg.Set($"{prefix}.show.illusionBreak",   IllusionBreak);
         cfg.Set($"{prefix}.show.voiceIcon",       VoiceIcon);
         cfg.Set($"{prefix}.show.debuffs",         Debuffs);
+        cfg.Set($"{prefix}.show.teammateMark",    TeammateMark);
         cfg.Set($"{prefix}.imagine.size",         (int)ImagineSize);
         cfg.Set($"{prefix}.debuff.size",          (int)TileSize);   // key kept for continuity — now the player-tile size
         cfg.Set($"{prefix}.debuff.max",           DebuffMax);

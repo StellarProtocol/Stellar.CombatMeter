@@ -18,6 +18,7 @@ public sealed partial class Plugin
         TickRowMenuPlace();
         TickMorePopover();      // Plugin.MorePopover.cs — re-assert the anchored rect after remount; close with the meter
         TickDebuffTipPlace();   // Plugin.DebuffTooltip.cs — re-assert cursor rect after destroy-on-hide remount
+        TickMarkPanelOverlap(deltaTime);   // Plugin.MarkPanelOverlap.cs — ~4 Hz: hide the meter while a game marker panel sits under it
         PumpClassIcons();
         PumpDungeonIcon();
         TickEntitySnapshots(deltaTime);
@@ -68,6 +69,7 @@ public sealed partial class Plugin
                 // the LEADER line's slot is always reserved (Plugin.LeaderLine.cs).
                 if (_viewMode == ViewMode.PartyFocus) SyncPartyFocusHeight();
             }
+            TickRowMarks();   // ~5 Hz teammate head marks for the rows below (Plugin.TeammateMark.Rows.cs)
             if (_viewMode == ViewMode.PartyFocus)
             {
                 SyncLeaderLine();   // LEADER line on top vs blank at the bottom, no window geometry → no settle gate needed

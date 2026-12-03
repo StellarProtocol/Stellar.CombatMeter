@@ -18,6 +18,8 @@ public sealed class SourceNameResolverTests
         public string? GetName(GameTextKind k, int id) => Ready && Rows.TryGetValue((k, id), out var r) ? r.Name : null;
         public string? GetDesignName(GameTextKind k, int id) => Ready && Rows.TryGetValue((k, id), out var r) ? r.Design : null;
         public string? GetDescription(GameTextKind k, int id) => null;
+        public Stellar.Abstractions.Services.EffectCategory GetEffectCategory(int buffId)   // fw 2.34.0 member; unused here
+            => Stellar.Abstractions.Services.EffectCategory.Default;
         public bool IsPlaceholderName(string? n) => string.IsNullOrWhiteSpace(n) || n == "气刃突刺计数" || n == "场地标记01"
             || n.StartsWith("Buff ", StringComparison.Ordinal) || n.StartsWith("Skill ", StringComparison.Ordinal);
         public string ResolveDisplayName(GameTextKind k, int id, string? game, out bool design)
