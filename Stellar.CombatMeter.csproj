@@ -200,9 +200,19 @@
          CI stays red until the release). MUST be flipped to plain "2.11.0" once framework 2.11.0 publishes (purge
          ~/.nuget/packages/stellar.abstractions/2.11.0-dev AND /2.11.0 first); the registry manifest's minimum
          framework becomes 2.11.0 at that same release. -->
-    <PackageReference Include="Stellar.Abstractions" Version="2.33.0" />
-    <PackageReference Include="Stellar.PluginContracts" Version="2.33.0" />
-    <PackageReference Include="Stellar.Plugin.InteropRefs" Version="2.33.0" />
+    <!-- 2.39.0-local.rowbadge.1 (teammate head mark on the meter rows): requires framework 2.39.0's
+         MeterRowElement.ReserveNameBadge + MeterRowData.NameBadge / NameBadgeUv (framework branch
+         enhance/meter-row-badge, 260979f3), NOT yet published. Packed from that commit into the workspace feed
+         Mod/local-nuget-feed with release.yml's loop (dotnet pack <Abstractions|PluginContracts|InteropRefs>
+         -c Release -p:Version=2.39.0-local.rowbadge.1). nuget.config stays nuget.org-only; restore/build with
+           -p:RestoreAdditionalProjectSources="<Mod>/local-nuget-feed"
+         (the test project pins InteropRefs to the same version, or restore fails with NU1605). Plugin CI stays red
+         until the release. MUST be flipped to plain "2.39.0" on all three (and the test project) once framework
+         2.39.0 publishes (purge ~/.nuget/packages/stellar.*/2.39.0-local.rowbadge.* first); the registry
+         manifest's minimum framework becomes 2.39.0 at that same release (was 2.33.0). -->
+    <PackageReference Include="Stellar.Abstractions" Version="2.39.0-local.rowbadge.1" />
+    <PackageReference Include="Stellar.PluginContracts" Version="2.39.0-local.rowbadge.1" />
+    <PackageReference Include="Stellar.Plugin.InteropRefs" Version="2.39.0-local.rowbadge.1" />
     <!-- Managed ECDSA. System.Security.Cryptography's ECDsa is OS/CNG-backed and its SignData throws
          NTE_NOT_SUPPORTED (0x80090029) under Wine/Proton, breaking signed uploads + per-install claims
          (P2-SIGNING, 2026-06-30). BouncyCastle is pure-managed — works identically on Windows AND Wine.
