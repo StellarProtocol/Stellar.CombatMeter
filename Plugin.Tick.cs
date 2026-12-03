@@ -18,6 +18,7 @@ public sealed partial class Plugin
         TickRowMenuPlace();
         TickMorePopover();      // Plugin.MorePopover.cs — re-assert the anchored rect after remount; close with the meter
         TickDebuffTipPlace();   // Plugin.DebuffTooltip.cs — re-assert cursor rect after destroy-on-hide remount
+        TickMarkPanelOverlap(deltaTime);   // Plugin.MarkPanelOverlap.cs — ~4 Hz: hide the meter while a game marker panel sits under it
         PumpClassIcons();
         PumpDungeonIcon();
         TickEntitySnapshots(deltaTime);

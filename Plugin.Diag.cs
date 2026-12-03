@@ -14,12 +14,13 @@ namespace Stellar.CombatMeter;
 //   nosettingsprebuild no WindowSpec.Prebuild / tab Prebuild on the merged settings window (combatmeter.config)
 //   nonewicons         skip the new drawn header glyphs (↺ ⋯ ‖ ▶ archive divider) — header buttons draw blank
 //   histperf           log the Combat History metric-switch recompute time ([HistPerf], Plugin.HistoryMetric.cs)
+//   markpanel          log the game marker-panel rects + meter hide/restore ([MarkPanel], Plugin.MarkPanelOverlap.cs)
 // Static and read-only after the first read: zero per-frame cost.
 internal static class CmDiag
 {
     public const string FileName = "stellar.combatmeter.diag.txt";
 
-    public static readonly bool HistPrebuild, NoHistChart, NoSettingsPrebuild, NoNewIcons, HistPerf;
+    public static readonly bool HistPrebuild, NoHistChart, NoSettingsPrebuild, NoNewIcons, HistPerf, MarkPanel;
     public static readonly string Summary;
 
     static CmDiag()
@@ -42,9 +43,10 @@ internal static class CmDiag
                 case "nosettingsprebuild": NoSettingsPrebuild = true; break;
                 case "nonewicons":         NoNewIcons = true; break;
                 case "histperf":           HistPerf = true; break;
+                case "markpanel":          MarkPanel = true; break;
             }
         }
         Summary = $"histprebuild={HistPrebuild} nohistchart={NoHistChart} nosettingsprebuild={NoSettingsPrebuild} "
-                + $"nonewicons={NoNewIcons} histperf={HistPerf}";
+                + $"nonewicons={NoNewIcons} histperf={HistPerf} markpanel={MarkPanel}";
     }
 }
