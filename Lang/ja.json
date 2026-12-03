@@ -393,6 +393,7 @@
   "menu.muteVoice": "ボイスをミュート",
   "menu.party": "パーティ",
   "menu.reportVoice": "ボイスメッセージを通報",
+  "menu.requestLeader": "リーダーを申請",
   "menu.sendMessage": "メッセージを送信",
   "menu.transferLeader": "リーダーを譲渡",
   "partyFocus.group": "グループ {0}",

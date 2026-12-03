@@ -393,6 +393,7 @@
   "menu.muteVoice": "ปิดเสียงพูด",
   "menu.party": "ปาร์ตี้",
   "menu.reportVoice": "รายงานข้อความเสียง",
+  "menu.requestLeader": "ขอเป็นหัวหน้า",
   "menu.sendMessage": "ส่งข้อความ",
   "menu.transferLeader": "โอนหัวหน้า",
   "partyFocus.group": "กลุ่ม {0}",

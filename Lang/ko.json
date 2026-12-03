@@ -393,6 +393,7 @@
   "menu.muteVoice": "음성 음소거",
   "menu.party": "파티",
   "menu.reportVoice": "음성 메시지 신고",
+  "menu.requestLeader": "파티장 신청",
   "menu.sendMessage": "메시지 보내기",
   "menu.transferLeader": "파티장 위임",
   "partyFocus.group": "{0}파티",

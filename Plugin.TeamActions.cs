@@ -9,6 +9,7 @@ namespace Stellar.CombatMeter;
 public sealed partial class Plugin
 {
     private IDisposable _transferLeaderReg = null!;
+    private IDisposable _requestLeaderReg  = null!;
     private IDisposable _kickMemberReg     = null!;
     private IDisposable _inviteToTeamReg   = null!;
     private IDisposable _createPartyReg    = null!;
@@ -33,6 +34,17 @@ public sealed partial class Plugin
                          && e != _services.CombatSnapshot.LocalEntityId
                          && IsInParty(e),
             onClick: e => _services.PartyControl.TransferLeader(e.Value >> 16));
+
+        // The mirror of Transfer Leader: a non-leader member asks the leader for the lead (the game's ID card
+        // RequestLeader, idcard_view.lua). Only on the CURRENT leader's row. The server answers through the VM's
+        // handleError (already applied / cooldown tips), so no extra UI here. Deliberately NOT the ID card's
+        // team_data "applyCaptain" pre-check: Z.DataMgr.Get('team_data') from injected Lua is the KB poisoning hazard.
+        _requestLeaderReg = _services.EntityContextMenu.Register(
+            _loc.T("menu.requestLeader"),
+            isVisible: e => _viewMode == ViewMode.PartyFocus
+                         && CanRequestLeader(e.Value >> 16, _services.PartySnapshot.IsInParty,
+                                             _services.PartySnapshot.IsLeader, _services.PartySnapshot.LeaderCharId),
+            onClick: _ => _services.Lua.DoString(RequestLeaderChunk));
 
         _kickMemberReg = _services.EntityContextMenu.Register(
             _loc.T("menu.kickFromParty"),
@@ -119,6 +131,7 @@ public sealed partial class Plugin
     private void ReRegisterTeamContextMenuItems()
     {
         _transferLeaderReg.Dispose();
+        _requestLeaderReg.Dispose();
         _kickMemberReg.Dispose();
         _inviteToTeamReg.Dispose();
         _createPartyReg.Dispose();
@@ -146,6 +159,17 @@ public sealed partial class Plugin
         if (blocked) _blockedVoice.Add(charId); else _blockedVoice.Remove(charId);
         return blocked;
     }
+
+    /// <summary>"Request Leader" shows only on the current leader's row, while I'm in a party and not the leader myself
+    /// (then the target can't be me). Pure — TeamActionsTests.</summary>
+    internal static bool CanRequestLeader(long targetCharId, bool selfInParty, bool selfIsLeader, long leaderCharId)
+        => selfInParty && !selfIsLeader && leaderCharId != 0 && targetCharId == leaderCharId;
+
+    // TeamVM.AsyncApplyBeLeader(cancelToken) (release_4.7 team_vm.lua:589), driven like LeaderConvene: an async VM call
+    // needs the create_coro_xpcall(...)() shell or it no-ops from a bare DoString. ';' separators so no statement can
+    // ever be parsed as a call on the previous one's result (the '(' footgun, Plugin.Lua.cs TogglePunctuate).
+    internal const string RequestLeaderChunk =
+        "pcall(function() (Z.CoroUtil).create_coro_xpcall(function() local vm=(Z.VMMgr).GetVM('team'); if vm then local cs=(Z.CancelSource).Rent(); vm.AsyncApplyBeLeader(cs:CreateToken()) end end, function() end)() end)";
 
     // Returns true when the entity is already a party member (skip self — the row menu
     // already filters self out at the OpenRowMenu call site).
