@@ -22,8 +22,11 @@ public sealed partial class Plugin
     // Mirrors team_view btn_punctuate (Season 4, release_4.7 team_view.lua:295). S4 renamed the scene-mark
     // panel from 'main_copy_punctuate' (S3) to 'main_place_window' and added a separate teammate-mark panel
     // ('main_copy_punctuate_teammate'); the game closes the teammate one before opening this one.
+    // ⚠️ The ';' before each statement that starts with '(' is REQUIRED: without it Lua parses
+    // `CloseView(x) (Z.UIMgr):OpenView(k)` as a call on CloseView's (nil) result → "attempt to call a nil value",
+    // swallowed by pcall (the first S4 fix shipped exactly that bug). Bridge-verified open + close 2026-12-03.
     private void TogglePunctuate()
-        => _services.Lua.DoString("pcall(function() local k='main_place_window' if (Z.UIMgr):IsActive(k) then (Z.UIMgr):CloseView(k) else (Z.UIMgr):CloseView('main_copy_punctuate_teammate') (Z.UIMgr):OpenView(k) end end)");
+        => _services.Lua.DoString("pcall(function() local k='main_place_window'; if (Z.UIMgr):IsActive(k) then (Z.UIMgr):CloseView(k) else (Z.UIMgr):CloseView('main_copy_punctuate_teammate'); (Z.UIMgr):OpenView(k) end end)");
 
     private void LeaderConvene()
         => _services.Lua.DoString("pcall(function() (Z.CoroUtil).create_coro_xpcall(function() local vm=(Z.VMMgr).GetVM('team') if vm then local cs=(Z.CancelSource).Rent() vm.AsyncTeamLeaderCall(cs:CreateToken()) end end, function() end)() end)");
