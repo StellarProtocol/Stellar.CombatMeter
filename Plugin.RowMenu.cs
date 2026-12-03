@@ -40,7 +40,8 @@ public sealed partial class Plugin
 
     private static HoverFlag[] NewHoverFlags(int n) { var a = new HoverFlag[n]; for (int i = 0; i < n; i++) a[i] = new HoverFlag(); return a; }
 
-    private float RowMenuWindowW => RowMenuW + 2f * PopoverMargin;
+    // The shell is wider (RowMenuMarkW) while the teammate MARK strip shows — Plugin.TeammateMark.Ui.cs.
+    private float RowMenuWindowW => RowMenuShellW + 2f * PopoverMargin;
 
     private IWindowControl RegisterRowMenuWindow()
         => _services.Windows.Register(new WindowRegistration(
@@ -65,7 +66,9 @@ public sealed partial class Plugin
             if (_rowMenuItems.Count >= MaxRowMenuItems) break;
             _rowMenuItems.Add(item);
         }
-        if (_rowMenuItems.Count == 0) { CloseRowMenu(); return; }
+        long markCharId = MarkableCharId(entity);   // 0 unless leader + dungeon + party row (Plugin.TeammateMark.cs)
+        if (_rowMenuItems.Count == 0 && markCharId == 0) { CloseRowMenu(); return; }
+        PrepareRowMenuMark(markCharId);
 
         _rowMenuName = EntityLabel.Resolve(entity, _services.CombatSnapshot.LocalEntityId,
             _services.PlayerState, _services.CombatLookup, _services.PartyRoster.Members);
@@ -83,6 +86,7 @@ public sealed partial class Plugin
             () => _services.Lua.DoString("pcall(function() (Z.UIMgr):OpenView('team_invite_popup') end)")));
         _rowMenuName = _loc.T("menu.party");
         _rowMenuCrest = null;
+        PrepareRowMenuMark(0);   // never a MARK strip on the invite menu
         ClassifyRowMenuItems();
         ShowRowMenuAtCursor();
     }
@@ -103,6 +107,7 @@ public sealed partial class Plugin
         }
         _rowMenuItems.RemoveRange(keep, _rowMenuItems.Count - keep);
         _rowMenuItems.AddRange(_rowMenuDangerScratch);
+        _rowMenuSplit = keep;   // the MARK strip (when shown) sits between the two groups, so destructive items stay last
 
         int sizeIdx = RowMenuIconSizeIndex();
         for (int i = 0; i < MaxRowMenuItems; i++)
@@ -120,8 +125,7 @@ public sealed partial class Plugin
     // Open down-right by default; flip to up / left only when the menu would overflow that screen edge.
     private void ShowRowMenuAtCursor()
     {
-        float h = 2f * (PopoverMargin + RowMenuPad) + RowMenuCaptionH + RowMenuItemGap
-                  + _rowMenuItems.Count * (RowMenuItemH + RowMenuItemGap);
+        float h = RowMenuHeight(_rowMenuItems.Count, RowMenuMarkOn, _rowMenuItems.Count - _rowMenuSplit);
         var fw = _services.Framework;
         var mp = Input.mousePosition;
         // Input.mousePosition is SCREEN PIXELS (bottom-left origin); WindowRect/SetRect speak CANVAS UNITS. The
@@ -190,7 +194,10 @@ public sealed partial class Plugin
 
     private HudElement BuildRowMenuRoot()
     {
-        var rows = new HudElement[1 + MaxRowMenuItems];
+        // [caption][items above the strip][MARK strip][items below it]. One slot index appears in both item groups, but
+        // the two predicates are exclusive (i < split vs i >= split), so a slot draws once and its hover flag is shared.
+        // Without the strip the two groups simply stack, exactly as before.
+        var rows = new HudElement[2 + 2 * MaxRowMenuItems];
         // Caption: crest (when the row has a class) + bold name, flush with the shell's inner left edge (no indent — the
         // user asked for it tight, not lined up with the item icons). Gap 0.01f (0 = the default 8 px RowGap) and an
         // explicit 6 px spacer for crest→name, which also carries the caption's 24 px height strut.
@@ -206,8 +213,10 @@ public sealed partial class Plugin
         for (var i = 0; i < MaxRowMenuItems; i++)
         {
             var idx = i;   // a for-loop variable is shared by every closure — capture a copy
-            rows[1 + i] = new ConditionalElement(() => idx < _rowMenuItems.Count, RowMenuItem(idx));
+            rows[1 + i] = new ConditionalElement(() => idx < _rowMenuSplit && idx < _rowMenuItems.Count, RowMenuItem(idx));
+            rows[2 + MaxRowMenuItems + i] = new ConditionalElement(() => idx >= _rowMenuSplit && idx < _rowMenuItems.Count, RowMenuItem(idx));
         }
+        rows[1 + MaxRowMenuItems] = new ConditionalElement(() => RowMenuMarkOn, BuildMarkBlock());
         return PopoverShell(RowMenuPad, RowMenuItemGap, rows);
     }
 

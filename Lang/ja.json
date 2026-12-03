@@ -386,6 +386,8 @@
   "menu.inviteToParty": "パーティに招待",
   "menu.kickFromParty": "パーティから追放",
   "menu.leaveParty": "パーティを退出",
+  "menu.mark": "マーク",
+  "menu.markHint": "頭上マーカー",
   "menu.metric": "指標",
   "menu.muteVoice": "ボイスをミュート",
   "menu.party": "パーティ",

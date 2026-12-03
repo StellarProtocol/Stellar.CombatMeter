@@ -386,6 +386,8 @@
   "menu.inviteToParty": "파티 초대",
   "menu.kickFromParty": "파티 추방",
   "menu.leaveParty": "파티 탈퇴",
+  "menu.mark": "표식",
+  "menu.markHint": "머리 위 표식",
   "menu.metric": "지표",
   "menu.muteVoice": "음성 음소거",
   "menu.party": "파티",

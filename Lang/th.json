@@ -386,6 +386,8 @@
   "menu.inviteToParty": "เชิญเข้าปาร์ตี้",
   "menu.kickFromParty": "เตะออกจากปาร์ตี้",
   "menu.leaveParty": "ออกจากปาร์ตี้",
+  "menu.mark": "มาร์ก",
+  "menu.markHint": "เครื่องหมายเหนือหัว",
   "menu.metric": "ตัวชี้วัด",
   "menu.muteVoice": "ปิดเสียงพูด",
   "menu.party": "ปาร์ตี้",

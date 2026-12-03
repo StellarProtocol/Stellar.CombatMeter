@@ -386,6 +386,8 @@
   "menu.inviteToParty": "Invite to Party",
   "menu.kickFromParty": "Kick from Party",
   "menu.leaveParty": "Leave Party",
+  "menu.mark": "Mark",
+  "menu.markHint": "head marker",
   "menu.metric": "Metric",
   "menu.muteVoice": "Mute Voice",
   "menu.party": "Party",
