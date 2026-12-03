@@ -6,9 +6,10 @@ namespace Stellar.CombatMeter;
 
 // The row menu's MARK strip (approved prototype combatmeter-teammate-mark.html, option A; "Clear mark" line dropped by the
 // user 2026-12-03 — the target's highlighted symbol toggles off instead). Shown only while _rowMenuMarkCharId != 0 (leader,
-// in a dungeon, party row — Plugin.TeammateMark.cs MarkableCharId). Layout: separator, caption row (bold UPPERCASE "MARK"
-// left, muted "head marker" right), then six 28 px round symbol buttons; a second separator follows when destructive
-// items (Kick) come after it, so they stay last.
+// in a dungeon, party row — Plugin.TeammateMark.cs MarkableCharId). It sits at the TOP of the menu, right under the name
+// caption (user 2026-12-03: next to Leave / Kick it invited misclicks). Layout: separator, caption row (bold UPPERCASE
+// "MARK" left, muted "head marker" right), then six 28 px round symbol buttons; a second separator follows whenever any
+// menu item comes after it.
 // Symbol states: the target's own symbol = accent wash + 1.5 px accent ring; a symbol on ANOTHER player = the game's green
 // tick at its top-right (overlay layer, click-through); hover = lighter fill. The symbols are the game's REAL sprites
 // (Z.Global.SceneTeamMarkIconList, loaded through IGameAssets.LoadByPath — cached by path, null while loading).
@@ -22,7 +23,7 @@ public sealed partial class Plugin
     private const float MarkTickW      = 8f, MarkTickH = 10f;
     // Vertical budget of the strip block (one Column child of the menu): 2 pad + 1 rule + 4 + caption + 4 + strip + 2 pad.
     internal const float MarkBlockH    = 2f + 1f + 4f + MarkCaptionH + 4f + MarkSymbolSide + 2f;
-    // The separator under the strip when destructive items follow (inside the same block, so no extra column gap).
+    // The separator under the strip when any item follows (inside the same block, so no extra column gap).
     internal const float MarkTrailSepH = 2f + 1f + 2f;
 
     private static readonly string[] MarkSpritePaths =
@@ -43,7 +44,6 @@ public sealed partial class Plugin
 
     private long _rowMenuMarkCharId;   // the row's charId when the strip shows, else 0
     private int _rowMenuMarkOwn;       // the symbol that player holds at open (0 = none)
-    private int _rowMenuSplit;         // items [0, split) above the strip, [split, count) (destructive) below
     private readonly UvRect[] _markUv = new UvRect[TeammateMarkCount + 1];
     private readonly HoverFlag[] _markHover = NewHoverFlags(TeammateMarkCount + 1);
 
@@ -67,11 +67,11 @@ public sealed partial class Plugin
     private bool MarkUsedElsewhere(int t) => _markHolder[t] != 0 && _markHolder[t] != _rowMenuMarkCharId;
 
     /// <summary>Popover height (canvas units, window margins included) for the row menu's content. Pure — RowMenuHeightTests.</summary>
-    internal static float RowMenuHeight(int itemCount, bool markStrip, int dangerCount)
+    internal static float RowMenuHeight(int itemCount, bool markStrip)
     {
         float h = 2f * (PopoverMargin + RowMenuPad) + RowMenuCaptionH + RowMenuItemGap
                   + itemCount * (RowMenuItemH + RowMenuItemGap);
-        if (markStrip) h += MarkBlockH + RowMenuItemGap + (dangerCount > 0 ? MarkTrailSepH : 0f);
+        if (markStrip) h += MarkBlockH + RowMenuItemGap + (itemCount > 0 ? MarkTrailSepH : 0f);
         return h;
     }
 
@@ -102,7 +102,7 @@ public sealed partial class Plugin
             new SpacerElement(0f, 4f),
             new RowElement(symbols, Gap: MarkStripGap),
             new SpacerElement(0f, 2f),
-            new ConditionalElement(() => _rowMenuSplit < _rowMenuItems.Count, new ColumnElement(new HudElement[]
+            new ConditionalElement(() => _rowMenuItems.Count > 0, new ColumnElement(new HudElement[]
             {
                 new SpacerElement(0f, 2f), MarkRule(), new SpacerElement(0f, 2f),
             }, Gap: 0.01f)),

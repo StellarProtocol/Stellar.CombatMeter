@@ -107,7 +107,6 @@ public sealed partial class Plugin
         }
         _rowMenuItems.RemoveRange(keep, _rowMenuItems.Count - keep);
         _rowMenuItems.AddRange(_rowMenuDangerScratch);
-        _rowMenuSplit = keep;   // the MARK strip (when shown) sits between the two groups, so destructive items stay last
 
         int sizeIdx = RowMenuIconSizeIndex();
         for (int i = 0; i < MaxRowMenuItems; i++)
@@ -125,7 +124,7 @@ public sealed partial class Plugin
     // Open down-right by default; flip to up / left only when the menu would overflow that screen edge.
     private void ShowRowMenuAtCursor()
     {
-        float h = RowMenuHeight(_rowMenuItems.Count, RowMenuMarkOn, _rowMenuItems.Count - _rowMenuSplit);
+        float h = RowMenuHeight(_rowMenuItems.Count, RowMenuMarkOn);
         var fw = _services.Framework;
         var mp = Input.mousePosition;
         // Input.mousePosition is SCREEN PIXELS (bottom-left origin); WindowRect/SetRect speak CANVAS UNITS. The
@@ -194,10 +193,10 @@ public sealed partial class Plugin
 
     private HudElement BuildRowMenuRoot()
     {
-        // [caption][items above the strip][MARK strip][items below it]. One slot index appears in both item groups, but
-        // the two predicates are exclusive (i < split vs i >= split), so a slot draws once and its hover flag is shared.
-        // Without the strip the two groups simply stack, exactly as before.
-        var rows = new HudElement[2 + 2 * MaxRowMenuItems];
+        // [caption][MARK strip][items]. The strip sits at the top, away from Leave / Kick (destructive items stay last via
+        // ClassifyRowMenuItems); its block carries its own leading rule and, when any item follows, a trailing one. Without
+        // the strip the menu is exactly caption + items.
+        var rows = new HudElement[2 + MaxRowMenuItems];
         // Caption: crest (when the row has a class) + bold name, flush with the shell's inner left edge (no indent — the
         // user asked for it tight, not lined up with the item icons). Gap 0.01f (0 = the default 8 px RowGap) and an
         // explicit 6 px spacer for crest→name, which also carries the caption's 24 px height strut.
@@ -210,13 +209,12 @@ public sealed partial class Plugin
             new CellElement(new TextElement(() => _rowMenuName, Color: () => TextColor(), NoWrap: true, FontSize: 13)
                 { Bold = true, Ellipsize = true }, Weight: 1f),
         }, Gap: 0.01f);
+        rows[1] = new ConditionalElement(() => RowMenuMarkOn, BuildMarkBlock());
         for (var i = 0; i < MaxRowMenuItems; i++)
         {
             var idx = i;   // a for-loop variable is shared by every closure — capture a copy
-            rows[1 + i] = new ConditionalElement(() => idx < _rowMenuSplit && idx < _rowMenuItems.Count, RowMenuItem(idx));
-            rows[2 + MaxRowMenuItems + i] = new ConditionalElement(() => idx >= _rowMenuSplit && idx < _rowMenuItems.Count, RowMenuItem(idx));
+            rows[2 + i] = new ConditionalElement(() => idx < _rowMenuItems.Count, RowMenuItem(idx));
         }
-        rows[1 + MaxRowMenuItems] = new ConditionalElement(() => RowMenuMarkOn, BuildMarkBlock());
         return PopoverShell(RowMenuPad, RowMenuItemGap, rows);
     }
 

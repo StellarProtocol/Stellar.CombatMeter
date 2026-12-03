@@ -56,18 +56,20 @@ public class TeammateMarkTests
     public void RowMenuHeight_WithoutStrip_IsUnchangedFormula()
     {
         // 2*(12+8) + 24 + 2 + 3*(28+2) = 156
-        Assert.Equal(156f, Plugin.RowMenuHeight(3, markStrip: false, dangerCount: 1));
+        Assert.Equal(156f, Plugin.RowMenuHeight(3, markStrip: false));
     }
 
     [Fact]
-    public void RowMenuHeight_StripAddsBlock_AndTrailingRuleOnlyWithDestructiveItems()
+    public void RowMenuHeight_StripAtTop_AddsBlockAndTrailingRuleWhenItemsFollow()
     {
-        float baseH = Plugin.RowMenuHeight(3, false, 0);
-        Assert.Equal(baseH + Plugin.MarkBlockH + 2f, Plugin.RowMenuHeight(3, true, 0));
-        Assert.Equal(baseH + Plugin.MarkBlockH + 2f + Plugin.MarkTrailSepH, Plugin.RowMenuHeight(3, true, 1));
+        // The strip sits under the caption; any item after it (destructive or not) gets the trailing rule.
+        float baseH = Plugin.RowMenuHeight(3, false);
+        Assert.Equal(baseH + Plugin.MarkBlockH + 2f + Plugin.MarkTrailSepH, Plugin.RowMenuHeight(3, true));
+        float oneH = Plugin.RowMenuHeight(1, false);
+        Assert.Equal(oneH + Plugin.MarkBlockH + 2f + Plugin.MarkTrailSepH, Plugin.RowMenuHeight(1, true));
     }
 
     [Fact]
-    public void RowMenuHeight_StripOnly_NoItems()
-        => Assert.Equal(2f * 20f + 24f + 2f + Plugin.MarkBlockH + 2f, Plugin.RowMenuHeight(0, true, 0));
+    public void RowMenuHeight_StripOnly_NoItems_NoTrailingRule()
+        => Assert.Equal(2f * 20f + 24f + 2f + Plugin.MarkBlockH + 2f, Plugin.RowMenuHeight(0, true));
 }
